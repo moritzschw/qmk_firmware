@@ -822,13 +822,13 @@ bool oled_task_user(void) {
 #endif // OLED_ENABLE
 
 void setOneShot(bool on, bool safe_user_config) {
-    oneshot_enabled = on;
     if(on) {
-        tap_code16(OS_ON);
+        oneshot_enable();
     }
     else {
-        tap_code16(OS_OFF);
+        oneshot_disable();
     }
+    oneshot_enabled = is_oneshot_enabled();
     if(safe_user_config) {
         user_config.oneshot = on;
         eeconfig_update_user(user_config.raw); // Write default value to EEPROM now
