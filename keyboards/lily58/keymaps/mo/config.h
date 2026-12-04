@@ -63,7 +63,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #define OLED_FADE_OUT
 #define OLED_FADE_OUT_INTERVAL 12
 
-#define BOTH_SHIFTS_TURNS_ON_CAPS_WORD
+// Both-shift activation is gated by the saved preference in process_record_user().
 #define CAPS_WORD_INVERT_ON_SHIFT
 
 /* #define AUTO_SHIFT_TIMEOUT 220 */

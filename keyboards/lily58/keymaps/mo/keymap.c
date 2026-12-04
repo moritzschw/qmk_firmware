@@ -66,10 +66,9 @@ enum layer_number {
 #define BOTTOM TG(_BOTTOM)
 #define TOP TG(_TOP)
 
-// why does it not work with the pdf? maybe make own keycode and call set_single_persistent_default_layer(layer)!
-#define PERM_QWERTZ DF(_QWERTZ)
-#define PERM_QWERTY DF(_QWERTY)
-#define PERM_DVORAK DF(_DVORAK)
+#define PERM_QWERTZ PDF(_QWERTZ)
+#define PERM_QWERTY PDF(_QWERTY)
+#define PERM_DVORAK PDF(_DVORAK)
 
 /*----------------------------------------------------------------------------------------------------------------------*/
 
@@ -169,7 +168,7 @@ TD(TD_LSFT_CAPS),   KC_Z,   KC_X,    KC_C,    KC_V,    KC_B, KC_LBRC,  KC_RBRC, 
  */
 [_LOWER] = LAYOUT(
   _______, _______, _______, _______,    _______,    _______,                   _______, _______, _______, _______, _______, DE_ACUT,
-  _______, KC_EXLM, KC_AT,   KC_HASH,    KC_DLR,     KC_PERC,                   KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN, _______,
+  _______, KC_EXLM, DE_AT,   DE_HASH,    KC_DLR,     KC_PERC,                   KC_CIRC, DE_AMPR, DE_ASTR, DE_LPRN, DE_RPRN, _______,
   _______, KC_1,    KC_2,    KC_3,       KC_4,       KC_5,                      KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    _______,
   _______, _______, _______, C(S(KC_C)), C(S(KC_V)), _______, DE_LABK, DE_HASH, KC_PIPE, KC_GRAVE,KC_PLUS, KC_LCBR, KC_RCBR, _______,
                              _______,    _______,    _______, _______, _______,  _______, _______, _______
@@ -380,7 +379,6 @@ bool os_lalt_lock = false;
 
 bool privMode = true;
 
-layer_state_t default_layer_state;
 bool is_qwertz;
 bool is_dvorak;
 
@@ -646,25 +644,6 @@ void oneshot_locked_mods_changed_user(uint8_t mods) {
 
 /*----------------------------------------------------------------------------------------------------------------------*/
 
-layer_state_t default_layer_state_set_user(layer_state_t state) {
-    default_layer_state = state;
-    if (default_layer_state == _QWERTZ) {
-        is_qwertz = true;
-        is_dvorak = false;
-    }
-    else if (default_layer_state == _DVORAK) {
-        is_qwertz = false;
-        is_dvorak = true;
-    }
-    else {
-        is_qwertz = false;
-        is_dvorak = false;
-    }
-    return state;
-}
-
-/*----------------------------------------------------------------------------------------------------------------------*/
-
 void caps_word_set_user(bool active) {
     capsword_active = active;
 }
@@ -673,9 +652,7 @@ bool caps_word_press_user(uint16_t keycode) {
     switch (keycode) {
         // Keycodes that continue Caps Word, with shift applied.
         case KC_A ... KC_Z:
-        case KC_MINS:
         case DE_MINS:
-        case DE_DOT:
         case DE_ADIA:
         case DE_ODIA:
         case DE_UDIA:
@@ -687,6 +664,9 @@ bool caps_word_press_user(uint16_t keycode) {
         case KC_BSPC:
         case KC_DEL:
         case KC_UNDS:
+        case DE_DOT:
+        case DE_SS:
+        case DE_UNDS:
             return true;
 
         default:
@@ -707,6 +687,10 @@ void key_lock_watching_changed_user(bool on) {
 /*----------------------------------------------------------------------------------------------------------------------*/
 
 bool oled_task_user(void) {
+    uint8_t base_layer = get_highest_layer(default_layer_state);
+    is_qwertz = base_layer == _QWERTZ;
+    is_dvorak = base_layer == _DVORAK;
+
     int cur_x = 0;
     int cur_y = 0;
 
@@ -865,10 +849,7 @@ void setAutoCorrect(bool on, bool safe_user_config) {
 
 void setCapsWord(bool on, bool safe_user_config) {
     capsword_enabled = on;
-    if(on) {
-        caps_word_on();
-    }
-    else {
+    if(!on) {
         caps_word_off();
     }
     if(safe_user_config) {
@@ -946,6 +927,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             }
             return false;
         }
+    case QK_CAPS_WORD_TOGGLE:
+        return capsword_enabled;
     case MY_PRVT:
         {
             if (!record->event.pressed) {
@@ -1017,11 +1000,16 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             }
         }
         // Let QMK process the KC_BSPC keycode as usual outside of shift
-        return true;
+        break;
     }
 
         /* SEND_STRING("Mority Schwaeryler"); */
     }
+
+  if (capsword_enabled && !is_caps_word_on() &&
+      (get_mods() | get_oneshot_mods()) == MOD_MASK_SHIFT) {
+      caps_word_on();
+  }
 
   return true;
 }
@@ -1034,12 +1022,14 @@ void keyboard_post_init_user(void) {
   user_config.raw = eeconfig_read_user();
 
   capsword_enabled = user_config.capsword;
-  oneshot_enabled = user_config.oneshot;
+  oneshot_enabled = is_oneshot_enabled();
   autocorrect_enabled = user_config.autocorrect;
   autoshift_enabled = user_config.autoshift;
+  caps_word_off();
 }
 
 void eeconfig_init_user(void) {  // EEPROM is getting reset!
+  set_single_persistent_default_layer(_QWERTZ);
   user_config.raw = 0;
 
   user_config.capsword = true;
@@ -1058,5 +1048,6 @@ void eeconfig_init_user(void) {  // EEPROM is getting reset!
   setAutoShift(user_config.autoshift, false);
   setAutoCorrect(user_config.autocorrect, false);
   setOneShot(user_config.oneshot, false);
+  caps_word_off();
 }
 /*----------------------------------------------------------------------------------------------------------------------*/
