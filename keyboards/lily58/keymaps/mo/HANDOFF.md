@@ -20,7 +20,7 @@ The parent pull/rebase task is complete. Live inspection for 9a found unrelated 
 - Preserve existing bindings, layer IDs, EEPROM interpretation, timing, custom icons, and useful features while repairing individual defects. Tapping term is 175 ms, quick-tap term 100 ms; one-shot timeout 5,000 ms with double-tap locking.
 - Auto Shift and Autocorrect remain disabled. The eventual goal is to hide/remove their inactive controls and indicators.
 - Alternative layouts and ergonomic redesign are deferred. Dvorak currently duplicates QWERTY; do not describe it as a finished layout.
-- Eventually update QMK on an isolated branch and move personal code to external userspace. Retain the custom key-lock callback patch while needed; the user chose this over an adapter reading undocumented core state. Neither update nor migration has happened.
+- Eventually update QMK on an isolated branch and move personal code to external userspace. Retain the custom key-lock callback patch while needed; the user chose this over an adapter reading undocumented core state. The upstream update is now source-integrated on `integration/lily58-mo-upstream`; see INTEGRATION.md. Userspace migration has not happened.
 - No firmware was flashed or keyboard EEPROM reset. The user authorized the December 4 reviewed QMK commit and push to their own fork; see the submission section below. Do not flash, reset, or perform further pushes incidentally. Inspect and preserve all existing uncommitted work.
 
 ## Git state at handoff
@@ -182,3 +182,26 @@ on `fix/lily58-mo-german-input`, then pushing that branch to their own fork at
 final submission identity. The parent repository's changed gitlink and keyboard
 records remain uncommitted with other unrelated work. Hardware acceptance remains
 pending; no firmware flash or EEPROM reset is authorized by this submission.
+
+## December 4 upstream integration — current continuation
+
+This section supersedes earlier branch/revision snapshots. The active branch is
+`integration/lily58-mo-upstream`: fork master `2b499d0e5c` and QMK `261e936c14` are
+merged with the repair branch. Both merges were conflict-free. Personal firmware
+files are unchanged from `84b4c49ce5`, and the custom key-lock callbacks remain.
+The original repair branch remains available. Read [INTEGRATION.md](INTEGRATION.md)
+for dependency revisions, tests, candidate checksum and acceptance boundaries.
+
+Fresh Helios build passed; 61 basic tests (5 existing skips), 47 Caps Word tests,
+9 tap-dance tests and all 35 custom checks passed. The previous temporary harness
+was gone; its replacement is retained under `tests/lily58_mo` with a generator for
+current-source fixtures. Negative control failed 9 original punctuation/symbol
+cases as expected. Source integration is complete; physical USB, split/display,
+host translation and reconnect acceptance remain pending. Upstream's full-bitmap
+cancel fix is included; other key-lock findings remain separate. OS adaptation and
+startup `z` stay deferred. No flashing or EEPROM reset; no next input fix selected.
+
+The user authorized publishing the validated integration branch to their own fork.
+Check live Git branch/upstream/status for final commit and push identity. The
+parent gitlink/keyboard records remain a separate submission; preserve all other
+parent work. No changes were made to fork master or the original repair branch.

@@ -20,7 +20,9 @@ This document tracks modernization of the personal `mo` keymap for one Lily58 ke
 - Prefer external userspace for personal code, retaining a minimal QMK fork while core changes remain necessary.
 - Work on one focused item at a time: implement it, verify it, update this document, and then select the next item.
 
-The latest item is checklist item 9e: correct the Lower-layer parentheses pair (one part of INPUT-02), now source-implemented with hardware acceptance pending. Earlier fixes, including Caps Word punctuation, permission, and startup behavior, also await hardware acceptance. No next fix is selected. Other symbols require separate agreed changes. INPUT-04 (automatic macOS Ctrl/GUI adaptation and the reported unsolicited `z`) remains explicitly deferred at the user's request. Stop after this focused change; discuss the next item before implementation.
+The latest focused input item is checklist item 9e: correct the Lower-layer parentheses pair (one part of INPUT-02), now source-implemented with hardware acceptance pending. Earlier fixes, including Caps Word punctuation, permission, and startup behavior, also await hardware acceptance. No next fix is selected. Other symbols require separate agreed changes. INPUT-04 (automatic macOS Ctrl/GUI adaptation and the reported unsolicited `z`) remains explicitly deferred at the user's request. Stop after this focused change; discuss the next item before implementation.
+
+Checklist item 15 is now source-integrated on `integration/lily58-mo-upstream`; see [INTEGRATION.md](INTEGRATION.md) for pinned revisions, durable tests and pending hardware acceptance. This supersedes older no-update statements below.
 
 This file is scoped to the `mo` directory. Agents working on the associated core patch should explicitly read it.
 
@@ -209,7 +211,7 @@ Supporting QMK sources: `quantum/quantum.c` (`register_code16()`), `quantum/acti
 | LOCK-01 | Medium / Confirmed | Unlocking any one key emits `key_lock_changed_kb(false)` even if other locked keys remain. The OLED flag describes the latest event rather than aggregate state. |
 | LOCK-02 | Medium / Confirmed | Added weak callbacks are absent from `process_key_lock.h`; their extension interface is undocumented. |
 | LOCK-03 | Medium / Confirmed | Inherited `translate_keycode()` removes the OSM prefix but leaves a modifier encoding, not a modifier HID keycode. For example, one-shot left Ctrl translates to 1 rather than `KC_LCTL`. Actual keyboard reports still need verification. |
-| LOCK-04 | Low / Confirmed, latent | `cancel_key_lock()` clears watching and bit 0 only; it does not clear the complete key bitmap or emit callbacks. No call sites were found in the inspected quantum code or Lily58 keymap. Do not change its semantics without tests and an explicit contract. |
+| LOCK-04 | Low / Partially implemented, latent | Historical base: `cancel_key_lock()` cleared watching and bit 0 only. Integration of upstream `1d2f52e407` now clears the full bitmap; the 35-test native target verifies all four words. Cancellation still does not emit custom callbacks or establish host-key release. No call sites were found in the inspected quantum code or Lily58 keymap. Do not change its semantics without tests and an explicit contract. |
 
 The custom core delta is 15 added lines in `quantum/process_keycode/process_key_lock.c`. Separate defects inherited from upstream from defects introduced by the callback patch.
 
@@ -292,7 +294,7 @@ The latest focused source repair is the Lower-layer parentheses pair (item 9e); 
 12. [ ] Correct key-lock status with multiple locked keys (LOCK-01).
 13. [ ] Document and declare the key-lock callback interface (LOCK-02).
 14. [ ] Investigate key lock with one-shot modifiers (LOCK-03).
-15. [ ] Update QMK on an isolated branch, retaining the callback patch.
+15. [ ] Update QMK on an isolated branch, retaining the callback patch (source-integrated against `261e936c14` on `integration/lily58-mo-upstream`; hardware acceptance pending; see INTEGRATION.md).
 16. [ ] Make keyboard behavior independent of OLED support (OLED-01).
 17. [ ] Correct secondary-screen layout state (OLED-02; addressed by item 4, awaiting the same hardware acceptance; no separate implementation needed).
 18. [ ] Repair temporary OLED indicators individually (OLED-03, OLED-04).
@@ -472,3 +474,14 @@ Do not renumber existing layers or change EEPROM interpretation incidentally. An
 - [External userspace](https://docs.qmk.fm/newbs_external_userspace).
 - [OS detection and its limitations](https://docs.qmk.fm/features/os_detection).
 - [Upstream key-lock implementation inspected during the audit](https://github.com/qmk/qmk_firmware/blob/master/quantum/process_keycode/process_key_lock.c). This link moves with upstream; pin the source revision during update planning.
+
+### Progress: item 15 / pinned upstream integration (2026-12-04)
+
+Merged fork master `2b499d0e5c`, then QMK `261e936c14` on a separate integration
+branch; all five personal firmware files preserved byte for byte and the 15-line
+key-lock extension retained. Updated only upstream-selected clean dependencies.
+Helios build, 61 basic tests (5 existing skips), 47 Caps Word tests, 9 tap-dance
+tests and 35 custom checks passed. The custom target is now durable with generated
+source fixtures. The old mappings fail 9 negative-control cases. See
+[INTEGRATION.md](INTEGRATION.md) for precise revisions, commands, limitations and
+hardware acceptance. No firmware flash or EEPROM reset; no other input fix selected.
