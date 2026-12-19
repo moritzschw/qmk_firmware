@@ -8,7 +8,7 @@ source = (KEYMAP / 'keymap.c').read_text()
 
 
 def function(name):
-    match = re.search(r'^(?:bool|void) ' + name + r'\([^\n]*\)\s*\{', source, re.M)
+    match = re.search(r'^(?:bool|void|layer_state_t) ' + name + r'\([^\n]*\)\s*\{', source, re.M)
     if match is None:
         raise ValueError(f'Cannot extract {name}')
     end = match.end()
@@ -47,7 +47,7 @@ void setAutoCorrect(bool on, bool save) { autocorrect_enabled = on; }
 subject += source[source.index('enum {\n    TD_LSFT_CAPS'):source.index('const uint16_t PROGMEM keymaps')].split('/*---')[0]
 subject += '\n'.join(function(name) for name in (
     'setOneShot', 'setCapsWord', 'caps_word_set_user', 'caps_word_press_user',
-    'process_record_user', 'keyboard_post_init_user', 'eeconfig_init_user'))
+    'process_record_user', 'keyboard_post_init_user', 'eeconfig_init_user', 'layer_state_set_user'))
 (TARGET / 'subject.c').write_text(subject)
 config = (KEYMAP / 'config.h').read_text()
 (TARGET / 'config.h').write_text('#pragma once\n#include "test_common.h"\n' + '\n'.join(

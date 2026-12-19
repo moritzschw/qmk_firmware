@@ -25,4 +25,6 @@ AUTOCORRECT_ENABLE = no
 OS_DETECTION_ENABLE = yes
 QMK_SETTINGS = no
 PROGRAMMABLE_BUTTON_ENABLE = yes
+ifeq ($(strip $(OLED_ENABLE)),yes)
 SRC += render.c
+endif

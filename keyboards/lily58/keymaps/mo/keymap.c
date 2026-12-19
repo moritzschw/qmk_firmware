@@ -288,7 +288,6 @@ TD(TD_LSFT_CAPS),   KC_Z,   KC_X,    KC_C,    KC_V,    KC_B, KC_LBRC,  KC_RBRC, 
 };
 const char PROGMEM help_string[] = "this is as teststring and should be repaced!";
 
-#ifdef OLED_ENABLE
 
 /*--| in render.c |-----------------------------------------------------------------------------------------------------*/
 extern void render_lock(int *x, int *y);
@@ -449,9 +448,11 @@ int layer_type = 0;
 
 /*----------------------------------------------------------------------------------------------------------------------*/
 
+#ifdef OLED_ENABLE
 oled_rotation_t oled_init_user(oled_rotation_t rotation) {
   return OLED_ROTATION_270;
 }
+#endif
 
 layer_state_t layer_state_set_user(layer_state_t state) {
     state = update_tri_layer_state(state, _RAISE, _LOWER, _ADJUST);
@@ -686,6 +687,7 @@ void key_lock_watching_changed_user(bool on) {
 
 /*----------------------------------------------------------------------------------------------------------------------*/
 
+#ifdef OLED_ENABLE
 bool oled_task_user(void) {
     uint8_t base_layer = get_highest_layer(default_layer_state);
     is_qwertz = base_layer == _QWERTZ;
@@ -936,6 +938,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             }
             return false;
         }
+#ifdef OLED_ENABLE
     case DSP_ON:
         {
             if (!record->event.pressed) {
@@ -972,6 +975,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             /* } */
             return false;
         }
+#else
+    case DSP_ON:
+    case DSP_OFF:
+    case DSP_PLS:
+    case DSP_MNS:
+        return false;
+#endif
     case KC_BSPC:
         {
         // Initialize a boolean variable that keeps track

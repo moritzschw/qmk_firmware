@@ -225,7 +225,7 @@ The upstream source inspected during this audit did not provide equivalent callb
 
 | ID | Priority/status | Finding and evidence |
 |---|---|---|
-| OLED-01 | High / Confirmed | `OLED_ENABLE=no` fails because `render.c` is always compiled. Keyboard callbacks and feature variables are also enclosed within the OLED conditional. |
+| OLED-01 | High / Implemented; hardware pending | Item 16 makes renderer compilation conditional, keeps behavior callbacks/state outside OLED guards, and consumes display controls without OLED. Both Helios configurations and 37 custom checks pass; hardware acceptance remains pending. |
 | OLED-02 | Medium / Implemented; hardware pending | Originally secondary layout flags stayed stale because QMK copies layer masks without calling the user callback. Each OLED update now derives the flags locally from the synchronized mask; no additional split transaction is needed. Addressed with checklist item 4. |
 | OLED-03 | Medium / Confirmed | Macro/leader feedback expires after render counts rather than elapsed time. Rendering also mutates feedback flags. |
 | OLED-04 | Medium / Confirmed | QMK invokes the dynamic-macro playback callback after playback finishes. The current playback icon therefore represents recent completion, not live playback. |
@@ -485,3 +485,21 @@ tests and 35 custom checks passed. The custom target is now durable with generat
 source fixtures. The old mappings fail 9 negative-control cases. See
 [INTEGRATION.md](INTEGRATION.md) for precise revisions, commands, limitations and
 hardware acceptance. No firmware flash or EEPROM reset; no other input fix selected.
+
+### Progress: item 16 / OLED-01 (2026-12-06)
+
+Renderer compilation is conditional on OLED support. Shared state and behavior
+callbacks (including layers, leader, privacy and Caps Word) are always compiled;
+only OLED initialization, rendering, key-history collection and display API calls
+are guarded. With OLED disabled the four display controls are consumed as no-ops.
+No bindings, EEPROM fields, timing or OS-adaptation logic changed. The OLED-enabled
+keymap text is identical after evaluating OLED guards and ignoring whitespace.
+
+The original OLED-disabled build failed in render.c. Both explicit Helios builds
+now pass, with OLED enabled and `-e OLED_ENABLE=no`. Native suites pass: 37 custom,
+61 basic (5 existing skips), 47 Caps Word and 9 tap-dance tests. The custom target
+now extracts the actual layer callback and checks both tri-layer combinations and
+no-output display controls with OLED absent. Full firmware builds compile actual
+callbacks; native tests retain their documented stubs and hardware limitations.
+No other findings were repaired; hardware acceptance remains pending. No firmware
+flash or EEPROM reset performed for this repair.

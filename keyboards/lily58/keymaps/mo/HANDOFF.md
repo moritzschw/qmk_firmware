@@ -205,3 +205,20 @@ The user authorized publishing the validated integration branch to their own for
 Check live Git branch/upstream/status for final commit and push identity. The
 parent gitlink/keyboard records remain a separate submission; preserve all other
 parent work. No changes were made to fork master or the original repair branch.
+
+## December 6 OLED-disabled build repair
+
+Item 16 / OLED-01 on the integration branch: render.c is selected only
+with OLED enabled; behavior callbacks/shared state stay compiled in both modes.
+OLED-only initialization/rendering and display API calls are guarded. Display
+controls are no-ops when OLED is absent. OLED-enabled source behavior is preserved.
+Both Helios builds pass. Native checks pass: 37 custom, 61 basic (5 existing skips),
+47 Caps Word and 9 tap-dance. Durable tests now cover the actual layer callback,
+both tri-layer combinations and display-control no-ops without OLED.
+
+Logs: `/tmp/mo-oled-{before,off,on,tests}.log`. The output at the QMK root is the
+normal OLED-enabled candidate; the no-OLED candidate is `/tmp/mo-oled-disabled.uf2`.
+Hardware remains unavailable; acceptance is pending. No flash or EEPROM reset.
+Earlier integration documents describe the committed baseline, before this fix.
+No next fix is selected. OS adaptation/startup z and disabled-feature cleanup remain
+separate deferred work.

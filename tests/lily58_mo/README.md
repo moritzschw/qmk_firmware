@@ -19,6 +19,7 @@ callbacks, permission controls, selector definitions and tap-dance actions. It u
 QMK's real matrix/report processing, layer/persistence handling, emulated EEPROM,
 Caps Word engine and key-lock core. It tests:
 
+- Both tri-layer combinations and consumed display controls without OLED.
 - Active and inactive German punctuation, continuation and termination.
 - Six repaired Lower symbol bindings, modifier release and normal typing.
 - Caps Word permission persistence, exact gesture masks, startup settings and reset.

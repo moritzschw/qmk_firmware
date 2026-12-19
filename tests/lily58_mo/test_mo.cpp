@@ -397,3 +397,37 @@ TEST_F(Mo, GermanUmlautModTapStillHoldsRightControl) {
     EXPECT_EQ(get_mods() | get_weak_mods(), 0);
     VERIFY_AND_CLEAR(driver);
 }
+
+TEST_F(Mo, DisplayControlsWithoutOledAreConsumedWithoutReports) {
+    TestDriver driver;
+    KeymapKey  on(0, 0, 0, DSP_ON), off(0, 1, 0, DSP_OFF), plus(0, 2, 0, DSP_PLS), minus(0, 3, 0, DSP_MNS), a(0, 4, 0, KC_A);
+    set_keymap({on, off, plus, minus, a});
+    EXPECT_NO_REPORT(driver);
+    tap_key(on);
+    tap_key(off);
+    tap_key(plus);
+    tap_key(minus);
+    VERIFY_AND_CLEAR(driver);
+    EXPECT_CALL(driver, send_keyboard_mock(KeyboardReport())).Times(AnyNumber());
+    EXPECT_REPORT(driver, (KC_A));
+    tap_key(a);
+    VERIFY_AND_CLEAR(driver);
+}
+TEST_F(Mo, BothTriLayerCombinationsRemainAvailableWithoutOled) {
+    TestDriver driver;
+    EXPECT_NO_REPORT(driver);
+    layer_on(6);
+    layer_on(7);
+    EXPECT_TRUE(layer_state_is(8));
+    layer_off(7);
+    EXPECT_FALSE(layer_state_is(8));
+    layer_off(6);
+    layer_on(3);
+    layer_on(4);
+    EXPECT_TRUE(layer_state_is(5));
+    layer_off(4);
+    EXPECT_FALSE(layer_state_is(5));
+    layer_off(3);
+    EXPECT_EQ(layer_state, 0u);
+    VERIFY_AND_CLEAR(driver);
+}
