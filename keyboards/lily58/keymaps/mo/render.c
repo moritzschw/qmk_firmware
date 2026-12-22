@@ -19,8 +19,6 @@ extern bool makroPly1;
 extern bool makroPly2;
 
 extern bool oneshot_enabled;
-extern bool autoshift_enabled;
-extern bool autocorrect_enabled;
 extern bool capsword_enabled;
 extern bool capsword_active;
 
@@ -637,12 +635,6 @@ void render_makros_and_state(int *x, int *y) {
     static const char PROGMEM oneshot[] = {
         20, 52,116, 52, 20,  0,
     };
-    static const char PROGMEM autoshift[] = {
-        20, 22, 23, 22, 20,  0,
-    };
-    static const char PROGMEM autocorrect[] = {
-        32, 79, 37, 79, 32,  0,
-    };
     static const char PROGMEM capsword[] = {
         100, 70, 71, 70,100, 0,
     };
@@ -693,14 +685,6 @@ void render_makros_and_state(int *x, int *y) {
     if (!(makroReq1 || makroReq2 || makroPly1 || makroPly2)) { // if no makro active we render some keyboard state:
         if (oneshot_enabled && j < 5) {
             render_makro_sym(x, y, oneshot);
-            j++;
-        }
-        if (autoshift_enabled && j < 5) {
-            render_makro_sym(x, y, autoshift);
-            j++;
-        }
-        if (autocorrect_enabled && j < 5) {
-            render_makro_sym(x, y, autocorrect);
             j++;
         }
         if (capsword_enabled && j < 5) {

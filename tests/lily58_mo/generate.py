@@ -26,7 +26,7 @@ header = source[source.index('typedef union {'):source.index('// TODO: OLED_ENAB
 header = header.replace('user_config_t user_config;', 'extern user_config_t user_config;')
 header += source[source.index('enum my_keycodes'):source.index('#define RAISE')]
 header += '\n'.join(re.findall(r'^#define PERM_.*', source, re.M)) + '\n'
-header += '''extern bool capsword_enabled, capsword_active, oneshot_enabled, autocorrect_enabled, autoshift_enabled;
+header += '''extern bool capsword_enabled, capsword_active, oneshot_enabled;
 void setCapsWord(bool, bool);
 void setOneShot(bool, bool);
 '''
@@ -34,15 +34,12 @@ void setOneShot(bool, bool);
 subject = '''#include "subject.h"
 user_config_t user_config;
 bool capsword_enabled = true, capsword_active = false, oneshot_enabled = true;
-bool autocorrect_enabled = false, autoshift_enabled = false;
 uint8_t mod_state;
 void togglePrivate(void) {}
 void oled_on(void) {}
 void oled_off(void) {}
 uint8_t oled_get_brightness(void) { return 1; }
 void oled_set_brightness(uint8_t b) {}
-void setAutoShift(bool on, bool save) { autoshift_enabled = on; }
-void setAutoCorrect(bool on, bool save) { autocorrect_enabled = on; }
 '''
 subject += source[source.index('enum {\n    TD_LSFT_CAPS'):source.index('const uint16_t PROGMEM keymaps')].split('/*---')[0]
 subject += '\n'.join(function(name) for name in (
@@ -62,4 +59,9 @@ mod_taps = re.findall(r'RCTL_T\([^)]*\)', qwertz)
 assert len(mod_taps) == 1, 'QWERTZ mod-tap shape changed; review extraction'
 with (TARGET / 'bindings.h').open('a') as output:
     output.write('#define UMLAUT_MOD_TAP ' + mod_taps[0] + '\n')
+fn = source.split('[_FN] = LAYOUT(', 1)[1].splitlines()
+positions = [(1, 2), (1, 3), (2, 3), (3, 0), (3, 3), (4, 2), (4, 3)]
+with (TARGET / 'bindings.h').open('a') as output:
+    keys = [fn[row].split(',')[col].strip() for row, col in positions]
+    output.write('#define DISABLED_FN_KEYS ' + ', '.join(keys) + '\n')
 print('Regenerated Lily58 mo native subject, config and bindings from current source')

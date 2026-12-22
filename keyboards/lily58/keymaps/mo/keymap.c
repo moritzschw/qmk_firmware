@@ -34,11 +34,7 @@ user_config_t user_config;
 enum my_keycodes {
   MY_OSON = SAFE_RANGE, // on/off for OneShot
   MY_OSOF,
-  MY_ASON, // on/off for AutoShift
-  MY_ASOF,
-  MY_ACON, // on/off for AutoCorrect
-  MY_ACOF,
-  MY_CWON, // on/off for CapsWord
+  MY_CWON = SAFE_RANGE + 6, // on/off for CapsWord
   MY_CWOF,
   MY_PRVT, // toggle private mode
   DSP_PLS, // OLED DiSPlay brighter
@@ -266,23 +262,23 @@ TD(TD_LSFT_CAPS),   KC_Z,   KC_X,    KC_C,    KC_V,    KC_B, KC_LBRC,  KC_RBRC, 
 
 /* FN
  * ,-----------------------------------------.                    ,-----------------------------------------.
- * |      | CW On|AC On |AS On |OS On |      |                    |OLED 1|      |      |      |      |DVORAK|
+ * |      | CW On|      |      |OS On |      |                    |OLED 1|      |      |      |      |DVORAK|
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      |      |      |AS Up |      |      |                    |OLED +|      |      |      |      |QWERTY|
+ * |      |      |      |      |      |      |                    |OLED +|      |      |      |      |QWERTY|
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |RPT AS|      |      |ASDown|      |      |-------.    ,-------|OLED -|      |      |      |      |QWERTZ|
+ * |      |      |      |      |      |      |-------.    ,-------|OLED -|      |      |      |      |QWERTZ|
  * |------+------+------+------+------+------| Bottom|    | Top   |------+------+------+------+------+------|
- * |      |CW Off|AC Off|AS Off|OS Off|      |-------|    |-------|OLED 0|      |      |      |      |      |
+ * |      |CW Off|      |      |OS Off|      |-------|    |-------|OLED 0|      |      |      |      |      |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
  *                   |LOWER | LGUI | Alt  | /Space  /       \Enter \  |BackSP| ALGR |RAISE |
  *                   |      |      |      |/       /         \      \ |      |      |      |
  *                   `----------------------------'           '------''--------------------'
  */
   [_FN] = LAYOUT(
-  XXXXXXX, MY_CWON, MY_ACON, MY_ASON, MY_OSON, XXXXXXX,                   DSP_ON,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, PERM_DVORAK,
-  XXXXXXX, XXXXXXX, XXXXXXX, AS_UP,   XXXXXXX, XXXXXXX,                   DSP_PLS, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, PERM_QWERTY,
-  AS_RPT,  XXXXXXX, XXXXXXX, AS_DOWN, XXXXXXX, XXXXXXX,                   DSP_MNS, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, PERM_QWERTZ,
-  XXXXXXX, MY_CWOF, MY_ACOF, MY_ASOF, MY_OSOF, XXXXXXX, BOTTOM,  TOP,     DSP_OFF, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+  XXXXXXX, MY_CWON, XXXXXXX, XXXXXXX, MY_OSON, XXXXXXX,                   DSP_ON,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, PERM_DVORAK,
+  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                   DSP_PLS, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, PERM_QWERTY,
+  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                   DSP_MNS, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, PERM_QWERTZ,
+  XXXXXXX, MY_CWOF, XXXXXXX, XXXXXXX, MY_OSOF, XXXXXXX, BOTTOM,  TOP,     DSP_OFF, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
                              _______, _______, _______, _______, _______,  _______, _______, _______
   )
 };
@@ -335,8 +331,6 @@ extern void render_layer_logo(int *x, int *y);
 bool pressed = false;
 
 bool oneshot_enabled = true;
-bool autoshift_enabled = false;
-bool autocorrect_enabled = false;
 bool capsword_enabled = true;
 bool capsword_active = false;
 
@@ -769,8 +763,6 @@ bool oled_task_user(void) {
     /*     oled_set_cursor(cur_x, cur_y); */
     /*     render_status(&cur_x, &cur_y, oneshot_enabled, 'O', 'S'); */
     /*     oled_write_char(' ', false); */
-    /*     render_status(&cur_x, &cur_y, autoshift_enabled, 'A', 'S'); */
-    /*     render_status(&cur_x, &cur_y, autocorrect_enabled, 'A', 'C'); //TODO: some menu for selection? */
     /*     cur_y += 2; */
     /*     oled_set_cursor(cur_x, cur_y); */
     /* } */
@@ -821,34 +813,6 @@ void setOneShot(bool on, bool safe_user_config) {
     }
 }
 
-void setAutoShift(bool on, bool safe_user_config) {
-    autoshift_enabled = on;
-    if(on) {
-        tap_code16(AS_ON);
-    }
-    else {
-        tap_code16(AS_OFF);
-    }
-    if(safe_user_config) {
-        user_config.autoshift = on;
-        eeconfig_update_user(user_config.raw); // Write default value to EEPROM now
-    }
-}
-
-void setAutoCorrect(bool on, bool safe_user_config) {
-    autocorrect_enabled = on;
-    if(on) {
-        tap_code16(AC_ON);
-    }
-    else {
-        tap_code16(AC_OFF);
-    }
-    if(safe_user_config) {
-        user_config.autocorrect = on;
-        eeconfig_update_user(user_config.raw); // Write default value to EEPROM now
-    }
-}
-
 void setCapsWord(bool on, bool safe_user_config) {
     capsword_enabled = on;
     if(!on) {
@@ -884,34 +848,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         {
             if (!record->event.pressed) {
                 setOneShot(false, true);
-            }
-            return false;
-        }
-    case MY_ASON:
-        {
-            if (!record->event.pressed) {
-                setAutoShift(true, true);
-            }
-            return false;
-        }
-    case MY_ASOF:
-        {
-            if (!record->event.pressed) {
-                setAutoShift(false, true);
-            }
-            return false;
-        }
-    case MY_ACON:
-        {
-            if (!record->event.pressed) {
-                setAutoCorrect(true, true);
-            }
-            return false;
-        }
-    case MY_ACOF:
-        {
-            if (!record->event.pressed) {
-                setAutoCorrect(false, true);
             }
             return false;
         }
@@ -1033,8 +969,6 @@ void keyboard_post_init_user(void) {
 
   capsword_enabled = user_config.capsword;
   oneshot_enabled = is_oneshot_enabled();
-  autocorrect_enabled = user_config.autocorrect;
-  autoshift_enabled = user_config.autoshift;
   caps_word_off();
 }
 
@@ -1049,14 +983,10 @@ void eeconfig_init_user(void) {  // EEPROM is getting reset!
 
   capsword_enabled = user_config.capsword;
   oneshot_enabled = user_config.oneshot;
-  autocorrect_enabled = user_config.autocorrect;
-  autoshift_enabled = user_config.autoshift;
 
   eeconfig_update_user(user_config.raw); // Write default value to EEPROM now
 
   setCapsWord(user_config.capsword, false);
-  setAutoShift(user_config.autoshift, false);
-  setAutoCorrect(user_config.autocorrect, false);
   setOneShot(user_config.oneshot, false);
   caps_word_off();
 }

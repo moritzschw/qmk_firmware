@@ -20,7 +20,7 @@ This document tracks modernization of the personal `mo` keymap for one Lily58 ke
 - Prefer external userspace for personal code, retaining a minimal QMK fork while core changes remain necessary.
 - Work on one focused item at a time: implement it, verify it, update this document, and then select the next item.
 
-The latest focused input item is checklist item 9e: correct the Lower-layer parentheses pair (one part of INPUT-02), now source-implemented with hardware acceptance pending. Earlier fixes, including Caps Word punctuation, permission, and startup behavior, also await hardware acceptance. No next fix is selected. Other symbols require separate agreed changes. INPUT-04 (automatic macOS Ctrl/GUI adaptation and the reported unsolicited `z`) remains explicitly deferred at the user's request. Stop after this focused change; discuss the next item before implementation.
+Item 11 removes inactive Fn controls and OLED indicators. The preceding input fix was item 9e: correct the Lower-layer parentheses pair (one part of INPUT-02), now source-implemented with hardware acceptance pending. Earlier fixes, including Caps Word punctuation, permission, and startup behavior, also await hardware acceptance. No next fix is selected. Other symbols require separate agreed changes. INPUT-04 (automatic macOS Ctrl/GUI adaptation and the reported unsolicited `z`) remains explicitly deferred at the user's request. Stop after this focused change; discuss the next item before implementation.
 
 Checklist item 15 is now source-integrated on `integration/lily58-mo-upstream`; see [INTEGRATION.md](INTEGRATION.md) for pinned revisions, durable tests and pending hardware acceptance. This supersedes older no-update statements below.
 
@@ -186,10 +186,10 @@ All issue IDs below were open at document creation. Current implementation statu
 | INPUT-05 | Medium / Implemented; hardware pending | Originally `PERM_*` used `DF()` and did not persist the selection. The existing QWERTZ/QWERTY/Dvorak-placeholder selectors now use QMK's `PDF(...)`, which saves and activates the base on key release. |
 | INPUT-06 | Medium / Implemented; hardware pending | Originally the default-layer callback compared masks with indices, so QWERTZ mask 4 was compared with index 2. OLED updates now derive the highest base-layer index from QMK's current mask and refresh the layout flags before rendering. |
 | INPUT-07 | Medium / Implemented; hardware pending | Removed the keymap's duplicate `default_layer_state` definition and the callback that wrote it directly. QMK owns the state; the OLED reads it to derive indicators. |
-| INPUT-08 | High / Partially implemented | One-shot startup follows QMK's restored setting (6a). Caps Word restores saved permission but ends active capitalization on startup/reset (6b). Auto Shift/Autocorrect still load custom indicator bits despite being compiled out; those controls/indicators remain open with INPUT-11. |
+| INPUT-08 | High / Source implemented | One-shot startup follows QMK's restored setting (6a). Caps Word restores saved permission but ends active capitalization on startup/reset (6b). Legacy Auto Shift and Autocorrect bits no longer drive indicators. |
 | INPUT-09 | Medium / Implemented; hardware pending | On now saves permission without activating, while Off saves disabled permission and ends active Caps Word. Two-shift activation is gated in the keymap; native toggle events are blocked while disabled. Boot/reset remain inactive. See item 7 / 6b progress notes. |
 | INPUT-10 | Medium / Implemented; hardware pending | `DE_DOT`, `DE_SS`, and explicit `DE_UNDS` continue Caps Word without adding Shift: literal `.`, `ß`, and `_` are preserved. Native checks pass, including existing explicit `?` continuation, German hyphen-to-underscore conversion, and colon termination; physical typing verification remains pending. See items 8a–8c progress notes. |
-| INPUT-11 | Medium / Confirmed | Auto Shift and Autocorrect controls remain reachable although both features are compiled out. Their setters also misuse synthetic configuration-key taps. |
+| INPUT-11 | Medium / Source implemented | Seven Fn positions now block fallback. Removed synthetic taps and OLED indicators. Physical acceptance pending. |
 | INPUT-12 | Medium / Needs hardware | Shift+Backspace reads regular modifiers only and manually registers Delete while restoring Shift. Verify held, weak, and one-shot Shift plus both release orders before replacing it. |
 | INPUT-13 | Later / Confirmed | QWERTY assumes US-oriented keycodes; Dvorak duplicates QWERTY. Neither implements the agreed future German-host alternatives. |
 
@@ -290,7 +290,7 @@ The latest focused source repair is the Lower-layer parentheses pair (item 9e); 
 8. [ ] Correct Caps Word's German punctuation handling (INPUT-10; items 8a period, 8b sharp-S, and 8c explicit underscore continuation are source-implemented with hardware acceptance pending; existing German hyphen conversion is verified and retained).
 9. [ ] Correct German symbol mappings, one symbol group at a time (INPUT-02; items 9a `@`, 9b `#`, 9c `&`, 9d `*`, and 9e `(`/`)` are source-implemented with hardware acceptance pending; other symbols remain open).
 10. [ ] Verify and repair Shift+Backspace/Delete (INPUT-12).
-11. [ ] Remove controls for disabled Auto Shift and Autocorrect (INPUT-11).
+11. [x] Remove controls for disabled Auto Shift and Autocorrect (INPUT-11).
 12. [ ] Correct key-lock status with multiple locked keys (LOCK-01).
 13. [ ] Document and declare the key-lock callback interface (LOCK-02).
 14. [ ] Investigate key lock with one-shot modifiers (LOCK-03).

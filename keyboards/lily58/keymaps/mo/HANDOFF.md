@@ -6,7 +6,7 @@ Prepared 2026-11-20; updated 2026-12-04 after item 9e. Read this first, then rea
 
 The user wants to modernize and repair their personal QMK fork without breaking current behavior. Work **one focused fix at a time**: inspect the implementation, discuss and agree on the next small plan, implement when requested, verify it, document it, and stop before the next fix. Do not treat the backlog as authorization to implement everything.
 
-The last keyboard change was checklist **9e**, replacing the existing Lower-layer `KC_LPRN` / `KC_RPRN` with `DE_LPRN` / `DE_RPRN` for `(` / `)` on the prioritized German host layout. It is source-implemented and tested with native report checks; hardware acceptance is pending. The earlier Caps Word repairs (8a–8c) are also already implemented. No next keyboard fix has been agreed. Other symbols remain separate work; discuss the next small scope with the user.
+Item 11 removes disabled controls. The last German symbol change was checklist **9e**, replacing the existing Lower-layer `KC_LPRN` / `KC_RPRN` with `DE_LPRN` / `DE_RPRN` for `(` / `)` on the prioritized German host layout. It is source-implemented and tested with native report checks; hardware acceptance is pending. The earlier Caps Word repairs (8a–8c) are also already implemented. No next keyboard fix has been agreed. Other symbols remain separate work; discuss the next small scope with the user.
 
 The parent pull/rebase task is complete. Live inspection for 9a found unrelated changes to `TODO.md`; these were preserved.
 
@@ -18,7 +18,7 @@ The parent pull/rebase task is complete. Live inspection for 9a found unrelated 
 - Exact target: `lily58/rev1`, keymap `mo`, `CONVERT_TO=helios`. Right-side master; Helios uses the RP2040 converter implementation. Two OLEDs configured at 270 degrees.
 - German host layout and German QWERTZ come first. Linux, Windows, and macOS are eventual targets. Live device identity, installed firmware, saved EEPROM, and host behavior have not been read or verified.
 - Preserve existing bindings, layer IDs, EEPROM interpretation, timing, custom icons, and useful features while repairing individual defects. Tapping term is 175 ms, quick-tap term 100 ms; one-shot timeout 5,000 ms with double-tap locking.
-- Auto Shift and Autocorrect remain disabled. The eventual goal is to hide/remove their inactive controls and indicators.
+- Auto Shift and Autocorrect remain disabled. Their controls and indicators have been removed.
 - Alternative layouts and ergonomic redesign are deferred. Dvorak currently duplicates QWERTY; do not describe it as a finished layout.
 - Eventually update QMK on an isolated branch and move personal code to external userspace. Retain the custom key-lock callback patch while needed; the user chose this over an adapter reading undocumented core state. The upstream update is now source-integrated on `integration/lily58-mo-upstream`; see INTEGRATION.md. Userspace migration has not happened.
 - No firmware was flashed or keyboard EEPROM reset. The user authorized the December 4 reviewed QMK commit and push to their own fork; see the submission section below. Do not flash, reset, or perform further pushes incidentally. Inspect and preserve all existing uncommitted work.
@@ -81,7 +81,7 @@ Keep the 36 issue IDs in AGENTS.md stable; do not renumber them or create duplic
 - **INPUT-04 is explicitly deferred by the user.** Automatic OS handling misuses `tap_code16(CG_SWAP/CG_NORM)` and the macOS/iOS branch falls through. The user also reported a single intermittent lowercase `z` immediately on connection without a press. Likely source cause: `CG_NORM` (`0x701C`) truncates to HID `KC_Y`, yielding German `z`. This matches the symptom but has not been reproduced on hardware. Keep it recorded together with OS adaptation; do not fix it opportunistically.
 - INPUT-10: source repairs for period, sharp S, and explicit underscore are implemented. Hardware acceptance remains pending. Preserve question-mark continuation, colon termination, and hyphen conversion.
 - INPUT-02: `@`, `#`, `&`, `*`, and `(`/`)` are source-repaired in 9a–9e, with hardware acceptance pending. The symbol layer still mixes German aliases and US symbols; audit and repair the remaining symbols one agreed scope at a time.
-- INPUT-08 / INPUT-11: disabled Auto Shift/Autocorrect settings, controls, synthetic configuration taps, and indicators remain unresolved.
+- INPUT-08 / INPUT-11: item 11 is source-implemented. Verify Fn and OLED behavior on hardware.
 - INPUT-12: verify Shift+Backspace with regular, weak, and one-shot modifiers and both release orders before changing it.
 - LOCK-01–04: multi-key lock status, missing callback declarations/documentation, one-shot modifier translation, and latent cancellation semantics. Preserve the callback extension; distinguish inherited defects from local patch defects. Cancellation has no observed call sites and needs a contract before repair.
 - OLED-01: OLED-disabled build fails; behavior callbacks/state are coupled to display compilation. OLED-02's layout-state repair is already implemented with checklist 4; do not duplicate it.
@@ -143,7 +143,7 @@ Physical acceptance remains open for all recent changes: German typing and symbo
 
 ## Prompt to paste into t3-code
 
-> Continue my QMK/Lily58 modernization work in `/home/moarch/stowdot`. First read `Documents/kbd/qmk_firmware/keyboards/lily58/keymaps/mo/HANDOFF.md` and the adjacent `AGENTS.md`, then inspect the live Git state and existing uncommitted changes. Use `lily58/rev1`, keymap `mo`, `CONVERT_TO=helios`. We work one fix at a time: inspect, plan together, implement when requested, verify, document, and stop. Period, sharp-S, and explicit underscore Caps Word fixes, plus the Lower `@`, `#`, `&`, `*`, and parentheses mappings, are already implemented; hardware acceptance is pending. No next fix has been selected. Help me plan the next small step. Keep OS adaptation and the unsolicited startup `z` deferred. Preserve all existing work; do not flash, reset EEPROM, update submodules, push, or do a broad modernization pass as part of this continuation.
+> Continue my QMK/Lily58 modernization work in `/home/moarch/stowdot-keyboard`. First read `Documents/kbd/qmk_firmware/keyboards/lily58/keymaps/mo/HANDOFF.md` and the adjacent `AGENTS.md`, then inspect the live Git state and existing uncommitted changes. Use `lily58/rev1`, keymap `mo`, `CONVERT_TO=helios`. We work one fix at a time: inspect, plan together, implement when requested, verify, document, and stop. Period, sharp-S, and explicit underscore Caps Word fixes, plus the Lower `@`, `#`, `&`, `*`, and parentheses mappings, are already implemented; hardware acceptance is pending. No next fix has been selected. Help me plan the next small step. Keep OS adaptation and the unsolicited startup `z` deferred. Preserve all existing work; do not flash, reset EEPROM, update submodules, push, or do a broad modernization pass as part of this continuation.
 
 ## December 4 source validation review
 
@@ -220,5 +220,16 @@ Logs: `/tmp/mo-oled-{before,off,on,tests}.log`. The output at the QMK root is th
 normal OLED-enabled candidate; the no-OLED candidate is `/tmp/mo-oled-disabled.uf2`.
 Hardware remains unavailable; acceptance is pending. No flash or EEPROM reset.
 Earlier integration documents describe the committed baseline, before this fix.
-No next fix is selected. OS adaptation/startup z and disabled-feature cleanup remain
-separate deferred work.
+No next fix is selected. OS adaptation and startup z remain deferred.
+
+## Item 11 on feat/lily58-mo
+
+The four Auto Shift and Autocorrect toggles plus Auto Shift timing and report
+keys now use KC_NO. All 51 other Fn positions retain their bindings. Removed
+indicator rendering and synthetic taps. Existing EEPROM bits are preserved
+when saving active settings. Reset retains the original defaults.
+
+Both Helios builds passed with and without OLED. Native tests passed for
+Lily58 (39), basic (61 with five existing skips), Caps Word (47) and tap
+dance (9). Hardware acceptance remains pending. Check the seven inert keys,
+neighboring controls and OLED after restart. No flash or EEPROM reset performed.

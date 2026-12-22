@@ -148,6 +148,22 @@ TEST_F(Mo, GestureRequiresPermissionAndExactShiftMask) {
     clear_oneshot_mods();
     VERIFY_AND_CLEAR(driver);
 }
+TEST_F(Mo, DisabledFnPositionsBlockLayerFallback) {
+    const uint16_t keys[] = {DISABLED_FN_KEYS};
+    for (auto key : keys)
+        EXPECT_EQ(key, KC_NO);
+}
+TEST_F(Mo, SavingActiveSettingsPreservesLegacyBits) {
+    TestDriver driver;
+    EXPECT_NO_REPORT(driver);
+    eeconfig_update_user(0x0c);
+    keyboard_post_init_user();
+    setCapsWord(true, true);
+    EXPECT_EQ(eeconfig_read_user(), 0x0du);
+    setOneShot(true, true);
+    EXPECT_EQ(eeconfig_read_user(), 0x0fu);
+    VERIFY_AND_CLEAR(driver);
+}
 TEST_F(Mo, StartupRestoresAllFlagCombinationsWithoutChangingStoredValues) {
     TestDriver driver;
     EXPECT_CALL(driver, send_keyboard_mock(_)).Times(AnyNumber());
@@ -165,8 +181,8 @@ TEST_F(Mo, StartupRestoresAllFlagCombinationsWithoutChangingStoredValues) {
             keyboard_post_init_user();
             EXPECT_EQ(capsword_enabled, bool(raw & 1));
             EXPECT_EQ(oneshot_enabled, os);
-            EXPECT_EQ(autocorrect_enabled, bool(raw & 4));
-            EXPECT_EQ(autoshift_enabled, bool(raw & 8));
+            EXPECT_EQ(bool(user_config.autocorrect), bool(raw & 4));
+            EXPECT_EQ(bool(user_config.autoshift), bool(raw & 8));
             EXPECT_FALSE(is_caps_word_on());
             EXPECT_EQ(eeconfig_read_user(), raw);
             keymap_config_t after;
